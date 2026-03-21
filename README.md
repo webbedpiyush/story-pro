@@ -10,33 +10,47 @@ An AI-driven interactive manga and novel creation app with:
 
 ## Setup
 
-1. Copy env values:
+1. Frontend env:
 
 ```bash
 cp .env.example .env.local
 ```
 
-2. Set `GOOGLE_GENERATIVE_AI_API_KEY` in `.env.local`.
-
-3. Run the app:
+2. Backend env:
 
 ```bash
-npm run dev
+cp backend/.env.example backend/.env
+```
+
+3. Set `GOOGLE_GENERATIVE_AI_API_KEY` in `backend/.env`.
+
+4. Install dependencies:
+
+```bash
+npm install
+cd backend && npm install && cd ..
+```
+
+5. Run frontend + backend together:
+
+```bash
+npm run dev:all
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
 ## Notes
 
-- If no Gemini API key is configured, the app falls back to mocked text + generated SVG placeholder images.
-- You can override the image model with `GEMINI_IMAGE_MODEL` (defaults to `gemini-2.5-flash-image`).
+- Frontend calls backend at `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8787`).
+- Backend image model is controlled by `GEMINI_IMAGE_MODEL` (default `gemini-2.5-flash-image`).
 
 ## Current Scope
 
-- Next.js App Router frontend
+- Next.js App Router frontend (`/`)
+- Separate Node/Express backend (`backend/src/server.mjs`)
 - In-memory graph store (Zustand)
-- API routes:
-  - `POST /api/chat`
-  - `POST /api/generate-panels`
+- Backend routes:
+  - `POST /v1/chat`
+  - `POST /v1/generate-panels`
 
 Future phases include persistence (Neo4j/PostgreSQL), realtime backend separation, and advanced consistency pipelines.

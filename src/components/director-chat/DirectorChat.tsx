@@ -12,6 +12,23 @@ type ImageApiResponse = {
   panels: (PanelDraft & { imageUrl: string })[];
 };
 
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8787";
+
+function getErrorMessage(payload: unknown, fallback: string): string {
+  if (!payload || typeof payload !== "object") {
+    return fallback;
+  }
+  const maybeError = (payload as { error?: unknown }).error;
+  const maybeDetails = (payload as { details?: { message?: unknown } }).details?.message;
+  if (typeof maybeDetails === "string" && maybeDetails.length > 0) {
+    return maybeDetails;
+  }
+  if (typeof maybeError === "string" && maybeError.length > 0) {
+    return maybeError;
+  }
+  return fallback;
+}
+
 export default function DirectorChat() {
   const storyIdea = useGraphStore((state) => state.storyIdea);
   const setStoryIdea = useGraphStore((state) => state.setStoryIdea);
@@ -32,7 +49,7 @@ export default function DirectorChat() {
     const selectedPath = getPathFromRoot(parentId);
 
     try {
-      const chatResponse = await fetch("/api/chat", {
+      const chatResponse = await fetch(`${apiBaseUrl}/v1/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -49,11 +66,12 @@ export default function DirectorChat() {
       });
 
       if (!chatResponse.ok) {
-        throw new Error("Failed to generate panels.");
+        const errorJson = (await chatResponse.json().catch(() => null)) as unknown;
+        throw new Error(getErrorMessage(errorJson, "Failed to generate panels."));
       }
 
       const chatJson = (await chatResponse.json()) as ChatApiResponse;
-      const imageResponse = await fetch("/api/generate-panels", {
+      const imageResponse = await fetch(`${apiBaseUrl}/v1/generate-panels`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -64,7 +82,8 @@ export default function DirectorChat() {
       });
 
       if (!imageResponse.ok) {
-        throw new Error("Failed to generate images.");
+        const errorJson = (await imageResponse.json().catch(() => null)) as unknown;
+        throw new Error(getErrorMessage(errorJson, "Failed to generate images."));
       }
 
       const imageJson = (await imageResponse.json()) as ImageApiResponse;
